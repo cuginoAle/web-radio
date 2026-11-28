@@ -27,11 +27,12 @@
 
 ## What it does
 
-- **The whole directory on your phone.** One download of the community-run [Radio Browser](https://www.radio-browser.info/) catalogue, then search, genres & tags and favourites work offline. Only the audio streams. You decide when to refresh the catalogue.
+- **The whole directory on your phone.** One download of the community-run [Radio Browser](https://www.radio-browser.info/) catalogue, then search (by name or tag) and favourites work offline. Only the audio streams. You decide when to refresh the catalogue.
 - **Search by name.** Case- and accent-insensitive, instant, on the local copy.
-- **Genres & tags.** Browse stations by the tags the directory gives them. They're free-form community labels, not a curated taxonomy.
+- **Tags in Search.** Narrow a search by the tags the directory gives stations. They're free-form community labels, not a curated taxonomy.
 - **Favourites.** Starts with 22 hand-picked stations (classical, jazz, blues, 70s, prog rock). A favourite keeps playing even if it disappears from a later catalogue.
-- **Most played.** Your six favourite stations by real listening time, counted on your phone only.
+- **Most played.** Your ten most listened stations, favourite or not, by real listening time, counted on your phone only.
+- **History.** The last 20 stations you played and the last 20 songs they announced. Nothing older is kept.
 - **Now playing.** The song the station announces, when it announces one. Many stations don't, or send slogans instead.
 - **Background playback.** Keeps playing with the screen off, with media controls in the notification and on the lock screen. Swiping NoSpyFi away from recent apps stops it.
 - **Made for the car, too.** In landscape a side rail adds a clock and a *Back to apps* button that leaves the music playing, and the Android navigation bar stays out of the way.
@@ -45,7 +46,7 @@
 
 No account. No sign-up. No ads. No analytics, no crash reporting, no third-party SDKs. There is no NoSpyFi server, so there's nowhere for your data to go.
 
-Your favourites, your listening time and your copy of the catalogue live in a database on your phone and never leave it. They aren't even included in Android's cloud backup.
+Your favourites, your listening time, your history (last 20 stations and 20 songs) and your copy of the catalogue live in a database on your phone and never leave it. They aren't even included in Android's cloud backup.
 
 **Permissions:** internet and network status, background playback, audio settings, install app updates (used only when you tap *Install*). No location, microphone, camera, contacts or storage.
 

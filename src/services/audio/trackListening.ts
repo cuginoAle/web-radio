@@ -1,6 +1,6 @@
 import type { GlobalStore } from '@/state/global-state';
 
-const SAVE_EVERY_MS = 30_000;
+const SAVE_EVERY_MS = 20_000;
 
 /** Adds up the seconds a station is audible (GLOSSARY: Listening time) and hands them to `save`. */
 export function trackListening(store: GlobalStore, save: (uuid: string, seconds: number) => void) {

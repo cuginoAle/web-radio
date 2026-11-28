@@ -53,15 +53,15 @@ it('saves the previous station when another one is chosen', () => {
   expect(saved).toEqual([['a', 8], ['b', 3]]);
 });
 
-it('saves every 30 seconds while playing, so a killed app loses at most that', () => {
+it('saves every 20 seconds while playing, so a killed app loses at most that', () => {
   const { player, session, saved, wait } = setup();
   session.play(A, { uuids: ['a'], index: 0 });
   player.emitPlaying();
-  wait(65);
-  expect(saved).toEqual([['a', 30], ['a', 30]]);
+  wait(45);
+  expect(saved).toEqual([['a', 20], ['a', 20]]);
 
   session.pause();
-  expect(saved).toEqual([['a', 30], ['a', 30], ['a', 5]]);
+  expect(saved).toEqual([['a', 20], ['a', 20], ['a', 5]]);
 });
 
 it('does not count buffering', () => {

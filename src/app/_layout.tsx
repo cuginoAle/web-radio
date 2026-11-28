@@ -27,7 +27,6 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="player" options={{ presentation: 'modal' }} />
         <Stack.Screen name="catalog" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="tags" />
       </Stack>
     </>
   );

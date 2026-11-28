@@ -8,6 +8,10 @@ A web radio player for Android: it browses a local copy of the public Radio Brow
 NoSpyFi installed on an Android phone, tablet or car head unit.
 _Avoid_: mobile app, native app
 
+**Desktop app**:
+NoSpyFi as a standalone program on a macOS, Windows or Linux computer, opened from the Dock, Start menu or app launcher in its own window. A browser page installed to the Dock or Start menu is not a desktop app.
+_Avoid_: desktop version, Mac app, PWA
+
 ## Catalogue
 
 **Station** (`Station`):
@@ -39,7 +43,7 @@ A free-form label assigned to a station by the directory, normalised into a key;
 _Avoid_: genre, category
 
 **Tag group** (`TagGroup`):
-The set of stations in the active generation that share the same tag key. The interface presents them as "Genres & tags".
+The set of stations in the active generation that share the same tag key. The interface offers them as chips in Search.
 _Avoid_: genre, playlist
 
 **Popularity** (`Popularity`):
@@ -82,12 +86,20 @@ _Avoid_: kill, quit, exit, force stop (Android's own Settings action)
 The all-time total of seconds during which a station's audio was actually audible; it applies to any station, favourite or not. Loading, buffering and pausing do not count.
 _Avoid_: play time, history, statistics
 
-**Top favourite** (`TopFavorite`):
-One of the (at most) six favourites with the highest listening time, provided it is greater than zero. In the interface: "Most played".
-_Avoid_: top fav, main favourite
+**Most played station** (`MostPlayedStation`):
+One of the (at most) ten stations, favourite or not, with the highest listening time, provided it is at least 20 seconds. In the interface: the "Most played" tab.
+_Avoid_: top favourite, top station, chart
+
+**Station history** (`StationHistory`):
+The (at most) twenty stations most recently audible in the audio session, newest first, each listed once at its latest play; it applies to any station, favourite or not. In the interface: the first list of the "History" tab.
+_Avoid_: recents, last played, last station (that is the single newest one)
+
+**Song history** (`SongHistory`):
+The (at most) twenty most recent distinct now-playing texts announced while their station was audible, each with that station; a text identical to the previous one from the same station is not added again. In the interface: the second list of the "History" tab.
+_Avoid_: track history, playlist, scrobbles
 
 **Now playing** (`NowPlaying`):
-The text the stream itself announces as currently on air (usually "artist - title"); it may be missing, a slogan or an advert. It is neither verified nor stored.
+The text the stream itself announces as currently on air (usually "artist - title"); it may be missing, a slogan or an advert. It is never verified, and it is kept only in the song history.
 _Avoid_: track, song, metadata
 
 **Spectrum** (`Spectrum`):

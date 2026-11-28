@@ -68,7 +68,27 @@ DROP INDEX stations_by_name;
 CREATE INDEX stations_by_popularity ON stations (generation_id, click_count DESC, search_key, uuid);
 `;
 
-const MIGRATIONS = [V1, V2, V3];
+// GLOSSARY: Station history, Song history (ADR 0007: only 20 + 20 rows are kept).
+// A snapshot of every audible station keeps it showable after it leaves the catalogue.
+const V4 = `
+CREATE TABLE station_snapshots (
+  uuid TEXT PRIMARY KEY NOT NULL,
+  name TEXT NOT NULL,
+  stream_url TEXT NOT NULL,
+  favicon TEXT
+);
+CREATE TABLE station_history (
+  uuid TEXT PRIMARY KEY NOT NULL,
+  seq INTEGER NOT NULL
+);
+CREATE TABLE song_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  uuid TEXT NOT NULL,
+  text TEXT NOT NULL
+);
+`;
+
+const MIGRATIONS = [V1, V2, V3, V4];
 
 /** Brings the schema to the latest version (PRAGMA user_version). */
 export async function migrate(db: Db) {

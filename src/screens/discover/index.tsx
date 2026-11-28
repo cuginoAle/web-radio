@@ -1,26 +1,28 @@
+import { useState } from 'react';
 import { ScrollView } from 'react-native';
 
-import type { FavoriteItem } from '@/db/queries/favorites';
-import { useTopFavorites } from '@/hooks/favorites/useTopFavorites';
-import { openTag } from '@/hooks/stations/useOpenTag';
-import { useTags } from '@/hooks/stations/useTags';
+import { SegmentedTabs } from '@/components/SegmentedTabs';
+import { UpdateNotice } from '@/components/UpdateNotice';
+import { useHomeLists } from '@/hooks/history/useHomeLists';
 import { useInstallUpdate } from '@/hooks/updates/useInstallUpdate';
 import { useUpdateNotice } from '@/hooks/updates/useUpdateNotice';
 import { DiscoverHeader } from '@/screens/discover/DiscoverHeader';
+import { History } from '@/screens/discover/History';
+import { MostPlayed } from '@/screens/discover/MostPlayed';
 import { styles } from '@/screens/discover/styles';
-import { UpdateNotice } from '@/components/UpdateNotice';
-import { playFromList } from '@/services/audio/playFromList';
 
-const TOP_TAGS = 24;
+type Tab = 'mostPlayed' | 'history';
+
+const TABS = [
+  { key: 'mostPlayed', label: 'Most played', icon: 'chart' },
+  { key: 'history', label: 'History', icon: 'clock' },
+] as const;
 
 export function DiscoverScreen() {
-  const tags = useTags(TOP_TAGS);
-  const topFavorites = useTopFavorites();
+  const [tab, setTab] = useState<Tab>('mostPlayed');
+  const lists = useHomeLists(tab);
   const { notice, snooze } = useUpdateNotice();
   const install = useInstallUpdate(notice);
-
-  // Previous / next move among the pills (GLOSSARY: Source list).
-  const play = (station: FavoriteItem) => void playFromList(station, async () => topFavorites.map((f) => f.uuid));
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -33,7 +35,9 @@ export function DiscoverScreen() {
           onDismiss={snooze}
         />
       ) : null}
-      <DiscoverHeader tags={tags} onOpenTag={openTag} topFavorites={topFavorites} onPlayFavorite={play} />
+      <DiscoverHeader />
+      <SegmentedTabs tabs={[...TABS]} selected={tab} onSelect={setTab} />
+      {tab === 'mostPlayed' ? <MostPlayed stations={lists.mostPlayed} /> : <History stations={lists.stations} songs={lists.songs} />}
     </ScrollView>
   );
 }

@@ -1,7 +1,9 @@
-import { listFavorites, type FavoriteItem } from '@/db/queries/favorites';
+import { KNOWN, PLAYED_COLUMNS, playedJoins, type PlayedRow } from '@/db/queries/playedStation';
+import { toStationItem, type StationItem } from '@/db/queries/stations';
 import type { Db } from '@/db/types';
 
-const TOP_FAVORITES = 6;
+const MOST_PLAYED = 10;
+const MIN_SECONDS = 20;
 
 /** GLOSSARY: Listening time. */
 export async function addListeningTime(db: Db, uuid: string, seconds: number) {
@@ -12,15 +14,13 @@ export async function addListeningTime(db: Db, uuid: string, seconds: number) {
   );
 }
 
-/** GLOSSARY: Top favourite. Ties keep the favorites' alphabetical order (stable sort). */
-export async function listTopFavorites(db: Db): Promise<FavoriteItem[]> {
-  const rows = await db.getAllAsync<{ uuid: string; seconds: number }>(
-    'SELECT uuid, seconds FROM listening_time WHERE seconds > 0',
-    [],
+/** GLOSSARY: Most played station. */
+export async function listMostPlayed(db: Db): Promise<StationItem[]> {
+  const rows = await db.getAllAsync<PlayedRow>(
+    `SELECT l.uuid, ${PLAYED_COLUMNS} FROM listening_time l ${playedJoins('l.uuid')}
+     WHERE l.seconds >= ? AND ${KNOWN}
+     ORDER BY l.seconds DESC, l.uuid LIMIT ?`,
+    [MIN_SECONDS, MOST_PLAYED],
   );
-  const seconds = new Map(rows.map((r) => [r.uuid, r.seconds]));
-  return (await listFavorites(db))
-    .filter((f) => seconds.has(f.uuid))
-    .sort((a, b) => seconds.get(b.uuid)! - seconds.get(a.uuid)!)
-    .slice(0, TOP_FAVORITES);
+  return rows.map(toStationItem);
 }

@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import { openDatabaseAsync } from 'expo-sqlite';
 
 import { prepareDatabase } from '@/db/prepareDatabase';
+import { recordSong, recordStationPlay } from '@/db/queries/history';
 import { getLastStation, setLastStation } from '@/db/queries/lastStation';
 import { addListeningTime } from '@/db/queries/listeningTime';
 import { getStation } from '@/db/queries/stations';
@@ -12,6 +13,7 @@ import { autostart } from '@/services/audio/autostart';
 import { createAudioSession } from '@/services/audio/createAudioSession';
 import { rememberLastStation } from '@/services/audio/rememberLastStation';
 import { trackListening } from '@/services/audio/trackListening';
+import { trackSongs } from '@/services/audio/trackSongs';
 import { createCatalogSync } from '@/services/catalog-sync/createCatalogSync';
 import { loadCatalogState } from '@/services/catalog-sync/loadCatalogState';
 import { createRadioBrowserClient } from '@/services/radio-browser/createRadioBrowserClient';
@@ -40,7 +42,11 @@ export async function bootstrap() {
   };
   const audio = createAudioSession({ player: createAudioPlayer(null), store: globalStore, resolveStation });
   trackListening(globalStore, (uuid, seconds) => void addListeningTime(db, uuid, seconds).catch(() => undefined));
-  rememberLastStation(globalStore, (station) => void setLastStation(db, station).catch(() => undefined));
+  rememberLastStation(globalStore, (station) => {
+    void setLastStation(db, station).catch(() => undefined);
+    void recordStationPlay(db, station).catch(() => undefined);
+  });
+  trackSongs(globalStore, (uuid, text) => void recordSong(db, uuid, text).catch(() => undefined));
   await setAudioModeAsync({
     shouldPlayInBackground: true,
     interruptionMode: 'doNotMixPersistent', // full audio focus, required for lock screen controls
