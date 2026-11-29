@@ -2,7 +2,7 @@
   "expo": {
     "name": "NoSpyFi",
     "slug": "web-radio",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "webradio",
@@ -11,7 +11,7 @@
     "platforms": ["android"],
     "android": {
       "package": "app.webradio.player",
-      "versionCode": 9,
+      "versionCode": 10,
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#252527",
