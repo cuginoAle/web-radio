@@ -79,11 +79,19 @@ Don't take our word for it: the code is open, and every directory request goes t
 - **The catalogue is as good as the directory:** Radio Browser is community-maintained, so stations can be missing, mislabelled or offline. The station count describes your downloaded copy.
 - **The first download takes a few tens of MB** of data. Refreshes are the same size: there is no incremental update.
 - **Plain HTTP is allowed** because about a third of stations only stream that way ([ADR 0001](docs/adr/0001-global-cleartext-http.md)).
-- **Not in the Play Store or F-Droid**: install with Obtainium or the APK (see [Install](#install)). Update checks are off unless you turn them on.
+- **Not in the Play Store or F-Droid**: install the APK or use Obtainium (see [Install](#install)). Update checks are off unless you turn them on.
 
 ## Install
 
-### With Obtainium (Android 8 or newer, recommended)
+### Download the APK (Android 7 or newer)
+
+1. On your Android device, download `NoSpyFi-<version>.apk` from [the latest release](https://github.com/cuginoAle/web-radio/releases/latest).
+2. Open it and allow your browser or file manager to install apps when Android asks.
+3. Open NoSpyFi. When it asks about checking for new versions, answer *Yes*, then tap *Download catalogue*.
+
+When a new version is out, NoSpyFi shows a notice on its home screen: tap *Install*. Installing stops the radio. The first time, Android asks you to allow NoSpyFi to install apps.
+
+### With Obtainium (Android 8 or newer)
 
 [Obtainium](https://github.com/ImranR98/Obtainium) is a free, open-source app that installs apps and their updates straight from where developers publish them.
 
@@ -94,15 +102,7 @@ Don't take our word for it: the code is open, and every directory request goes t
    ```
 3. Open NoSpyFi. When it asks about checking for new versions, answer *No, I use Obtainium or update by hand*: Obtainium already tells you. Then tap *Download catalogue*.
 
-### Without Obtainium (Android 7, or if you'd rather not)
-
-1. On your Android device, download `NoSpyFi-<version>.apk` from [the latest release](https://github.com/cuginoAle/web-radio/releases/latest).
-2. Open it and allow your browser or file manager to install apps when Android asks.
-3. Open NoSpyFi. When it asks about checking for new versions, answer *Yes*, then tap *Download catalogue*.
-
-When a new version is out, NoSpyFi shows a notice on its home screen: tap *Install*. Installing stops the radio. The first time, Android asks you to allow NoSpyFi to install apps.
-
-On phones with Google Play, Play Protect may offer to scan NoSpyFi: *Scan app* sends the app to Google; *More details → Install without scanning* doesn't.
+Either way, on phones with Google Play, Play Protect may offer to scan NoSpyFi: *Scan app* sends the app to Google; *More details → Install without scanning* doesn't.
 
 Updates install over the old version and keep your favourites.
 
