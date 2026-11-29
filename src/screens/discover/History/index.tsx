@@ -36,11 +36,13 @@ export function History({ stations, songs, isWide }: Props) {
                 Stations
               </Text>
             ) : null}
-            {stations.map((station) => (
-              <MovingItem key={station.uuid}>
-                <StationRowContainer station={station} loadUuids={stationUuids} hideFavorite />
-              </MovingItem>
-            ))}
+            <View style={styles.rows}>
+              {stations.map((station) => (
+                <MovingItem key={station.uuid}>
+                  <StationRowContainer station={station} loadUuids={stationUuids} hideFavorite />
+                </MovingItem>
+              ))}
+            </View>
           </MovingItem>
         ) : null}
         {isWide || songs.length > 0 ? (
@@ -50,15 +52,17 @@ export function History({ stations, songs, isWide }: Props) {
                 Songs
               </Text>
             ) : null}
-            {songs.map((song) => (
-              <MovingItem key={song.id}>
-                <SongRow
-                  text={song.text}
-                  station={song.station.name}
-                  onPress={() => router.push({ pathname: '/song/[id]', params: { id: String(song.id) } })}
-                />
-              </MovingItem>
-            ))}
+            <View style={styles.rows}>
+              {songs.map((song) => (
+                <MovingItem key={song.id}>
+                  <SongRow
+                    text={song.text}
+                    station={song.station.name}
+                    onPress={() => router.push({ pathname: '/song/[id]', params: { id: String(song.id) } })}
+                  />
+                </MovingItem>
+              ))}
+            </View>
           </MovingItem>
         ) : null}
       </View>

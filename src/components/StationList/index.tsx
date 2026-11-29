@@ -19,12 +19,20 @@ type Props<T extends StationItem> = {
 };
 
 // Virtualized and paged locally: the full catalog is never mounted.
-export function StationList<T extends StationItem>({ items, rowOptions, onEndReached, header, empty }: Props<T>) {
+export function StationList<T extends StationItem>({
+  items,
+  rowOptions,
+  onEndReached,
+  header,
+  empty,
+}: Props<T>) {
   return (
     <FlatList
       data={items}
       keyExtractor={(item) => item.uuid}
-      renderItem={({ item }) => <StationRowContainer station={item} {...rowOptions(item)} />}
+      renderItem={({ item }) => (
+        <StationRowContainer station={item} {...rowOptions(item)} />
+      )}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}
       initialNumToRender={12}

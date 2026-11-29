@@ -1,6 +1,7 @@
 import { getSong, listSongHistory, listStationHistory, recordSong, recordStationPlay } from '@/db/queries/history';
 import type { StationSnapshot } from '@/services/audio/types';
 import { rawStation } from '@test/fixtures/radioBrowserStation';
+import { holdWriteLock } from '@test/sqlite/holdWriteLock';
 import { seedCatalog } from '@test/sqlite/seedCatalog';
 
 const snapshot = (uuid: string, name = `Played ${uuid}`): StationSnapshot => ({
@@ -42,6 +43,15 @@ describe('Station history', () => {
       expect.objectContaining({ uuid: 'gone', name: 'Played gone', url: 'https://stream.example/gone' }),
       expect.objectContaining({ uuid: 'a', name: 'Alfa' }),
     ]);
+  });
+
+  it('records a station that becomes audible while another write is in progress', async () => {
+    const { db, file } = await seedCatalog([rawStation({ stationuuid: 'other' })]);
+    const released = holdWriteLock(file, 200);
+    await recordStationPlay(db, snapshot('a'));
+    await released;
+
+    expect((await listStationHistory(db)).map((s) => s.uuid)).toEqual(['a']);
   });
 });
 
@@ -103,5 +113,14 @@ describe('Song history', () => {
     expect(await getSong(db, id)).toEqual({ id, text: 'Miles Davis - So What', at: AT, station: expect.objectContaining({ uuid: 'a' }) });
     for (let i = 0; i < 20; i++) await recordSong(db, 'a', `Song ${i}`, AT);
     expect(await getSong(db, id)).toBeNull();
+  });
+
+  it('records a song announced while another write is in progress', async () => {
+    const { db, file } = await seedCatalog([rawStation({ stationuuid: 'a' })]);
+    const released = holdWriteLock(file, 200);
+    await recordSong(db, 'a', 'Miles Davis - So What', AT);
+    await released;
+
+    expect(await songs(db)).toEqual(['Miles Davis - So What @ a']);
   });
 });

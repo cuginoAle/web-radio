@@ -43,6 +43,7 @@ export function createNodeDb() {
   const file = join(mkdtempSync(join(tmpdir(), 'radio-db-')), 'radio.db');
   let conn = new DatabaseSync(file);
   const handle = {
+    file,
     db: wrap(conn, file),
     reopen() {
       conn.close();

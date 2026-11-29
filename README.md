@@ -17,10 +17,15 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/discover.png" alt="Discover: your most played favourites" width="24%">
+  <img src="docs/screenshots/discover.png" alt="Discover: your most played stations" width="24%">
   <img src="docs/screenshots/search.png" alt="Search: stations found by name" width="24%">
   <img src="docs/screenshots/player.png" alt="Player: a station playing, with the current song" width="24%">
   <img src="docs/screenshots/favourites.png" alt="Favourites, with the mini-player showing the current song" width="24%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/history.png" alt="History: recent stations and the songs they announced" width="24%">
+  <img src="docs/screenshots/song.png" alt="A song from your history, with when it played and its station" width="24%">
 </p>
 
 <p align="center"><em>Find a station → listen → keep it in your favourites.</em></p>
@@ -32,7 +37,7 @@
 - **Tags in Search.** Narrow a search by the tags the directory gives stations. They're free-form community labels, not a curated taxonomy.
 - **Favourites.** Starts with 22 hand-picked stations (classical, jazz, blues, 70s, prog rock). A favourite keeps playing even if it disappears from a later catalogue.
 - **Most played.** Your ten most listened stations, favourite or not, by real listening time, counted on your phone only.
-- **History.** The last 20 stations you played and the last 20 songs they announced. Nothing older is kept.
+- **History.** The last 20 stations you played and the last 20 songs they announced. Nothing older is kept. Tap a song to see when it played and go back to its station.
 - **Now playing.** The song the station announces, when it announces one. Many stations don't, or send slogans instead.
 - **Background playback.** Keeps playing with the screen off, with media controls in the notification and on the lock screen. Swiping NoSpyFi away from recent apps stops it.
 - **Made for the car, too.** In landscape a side rail adds a clock and a *Back to apps* button that leaves the music playing, and the Android navigation bar stays out of the way.

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { Clock } from '@/components/Clock';
 import { LauncherButton } from '@/screens/shell/NavBar/LauncherButton';
 import { NavItem, type IconName } from '@/screens/shell/NavBar/NavItem';
+import { RailBackground } from '@/screens/shell/NavBar/RailBackground';
 import { styles } from '@/screens/shell/NavBar/styles';
 
 const ITEMS: { name: string; label: string; icon: IconName; activeIcon: IconName }[] = [
@@ -21,6 +22,7 @@ export function NavBar({ rail }: { rail: boolean }) {
   if (!rail) return <View style={styles.bottom}>{tabs}</View>;
   return (
     <View style={styles.rail}>
+      <RailBackground />
       <Clock />
       <View style={styles.railItems}>{tabs}</View>
       <LauncherButton />

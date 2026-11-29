@@ -28,7 +28,7 @@ export function MostPlayed({ stations, isWide }: Props) {
         // Mounted together with its rows, so they appear in place: only later changes slide and fade.
         <LayoutAnimationConfig skipEntering skipExiting>
           {/* collapsable: skipExiting is keyed on this view's native tag, which Fabric would flatten away. */}
-          <View style={isWide ? styles.grid : undefined} collapsable={false}>
+          <View style={isWide ? styles.grid : styles.list} collapsable={false}>
             {stations.map((station) => (
               <MovingItem key={station.uuid} style={cell}>
                 <StationRowContainer station={station} loadUuids={loadUuids} hideFavorite />

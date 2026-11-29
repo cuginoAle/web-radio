@@ -8,6 +8,7 @@ const KEEP = 20; // ADR 0007
 /** GLOSSARY: Station history. Also refreshes the station's snapshot, so it stays showable off-catalogue. */
 export async function recordStationPlay(db: Db, station: StationSnapshot) {
   await db.withExclusiveTransactionAsync(async (txn) => {
+    await txn.execAsync('PRAGMA busy_timeout = 5000'); // expo-sqlite opens transactions on a fresh connection
     await txn.runAsync(
       `INSERT INTO station_snapshots (uuid, name, stream_url, favicon) VALUES (?, ?, ?, ?)
        ON CONFLICT (uuid) DO UPDATE SET name = excluded.name, stream_url = excluded.stream_url, favicon = excluded.favicon`,
@@ -39,6 +40,7 @@ export type Song = { id: number; text: string; at: string | null; station: Stati
 /** GLOSSARY: Song history. A text identical to the station's previous one is not added again, so a song keeps its first time. */
 export async function recordSong(db: Db, uuid: string, text: string, at: string) {
   await db.withExclusiveTransactionAsync(async (txn) => {
+    await txn.execAsync('PRAGMA busy_timeout = 5000'); // expo-sqlite opens transactions on a fresh connection
     await txn.runAsync(
       `INSERT INTO song_history (uuid, text, at) SELECT ?, ?, ?
        WHERE ? IS NOT (SELECT text FROM song_history WHERE uuid = ? ORDER BY id DESC LIMIT 1)`,
