@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, fonts, fontSizes, radius, spacing, TOUCH_TARGET } from '@/theme/tokens';
+import { colors, fonts, fontSizes, radius, spacing } from '@/theme/tokens';
 
 export const styles = StyleSheet.create({
   root: {
@@ -12,16 +12,23 @@ export const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  tab: {
-    flex: 1,
+  // The full 48 dp row stays tappable; only the drawn pill is shorter.
+  tab: { flex: 1, justifyContent: 'center' },
+  pill: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    minHeight: TOUCH_TARGET,
+    height: 30, // a third less space around the label than the old 48 dp pill
     borderRadius: radius.pill,
+    // Painted even when idle: Android drops the radius when the background only arrives later.
+    backgroundColor: colors.surface,
   },
   active: { backgroundColor: colors.accent },
-  label: { color: colors.text, fontFamily: fonts.medium, fontSize: fontSizes.body },
+  label: {
+    color: colors.text,
+    fontFamily: fonts.medium,
+    fontSize: fontSizes.body,
+  },
   activeLabel: { color: colors.onAccent },
 });

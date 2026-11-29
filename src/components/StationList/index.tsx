@@ -8,7 +8,6 @@ import type { StationItem } from '@/db/queries/stations';
 type RowOptions = {
   loadUuids: () => Promise<string[]>;
   warning?: string;
-  playLabel?: string;
 };
 
 type Props<T extends StationItem> = {

@@ -46,7 +46,7 @@
 
 No account. No sign-up. No ads. No analytics, no crash reporting, no third-party SDKs. There is no NoSpyFi server, so there's nowhere for your data to go.
 
-Your favourites, your listening time, your history (last 20 stations and 20 songs) and your copy of the catalogue live in a database on your phone and never leave it. They aren't even included in Android's cloud backup.
+Your favourites, your listening time, your history (last 20 stations and 20 songs, with the time each song was announced) and your copy of the catalogue live in a database on your phone and never leave it. They aren't even included in Android's cloud backup.
 
 **Permissions:** internet and network status, background playback, audio settings, install app updates (used only when you tap *Install*). No location, microphone, camera, contacts or storage.
 

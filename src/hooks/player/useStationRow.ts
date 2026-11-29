@@ -17,5 +17,6 @@ export function useStationRow(station: StationItem, loadUuids: () => Promise<str
     audio.pause();
   };
 
-  return { playback, isFavorite, onPlay, onToggleFavorite: () => void toggleFavorite(station) };
+  const isActive = playback === 'playing' || playback === 'loading' || playback === 'buffering';
+  return { playback, isActive, isFavorite, onPlay, onToggleFavorite: () => void toggleFavorite(station) };
 }

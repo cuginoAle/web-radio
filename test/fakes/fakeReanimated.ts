@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 // Stands in for Reanimated, whose own Jest mode needs react-native-web (not installed: Android only).
@@ -13,5 +13,12 @@ export const withTiming = <T>(value: T) => value;
 export const Easing = { linear: (t: number) => t };
 /** Android's "Remove animations" setting. */
 export const useReducedMotion = jest.fn(() => false);
+
+/** Layout animation builders: chainable, inert here. */
+const layoutAnimation = { duration: () => layoutAnimation };
+export const LinearTransition = layoutAnimation;
+export const FadeIn = layoutAnimation;
+export const FadeOut = layoutAnimation;
+export const LayoutAnimationConfig = ({ children }: { children: ReactNode }) => children;
 
 export default { View };

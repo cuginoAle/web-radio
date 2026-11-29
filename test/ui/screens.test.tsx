@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { Dimensions } from 'react-native';
+import { AppState, type AppStateStatus, Dimensions } from 'react-native';
 
 import { getStation } from '@/db/queries/stations';
 import type { Db } from '@/db/types';
 import { addFavorite } from '@/db/queries/favorites';
-import { recordSong, recordStationPlay } from '@/db/queries/history';
+import { listSongHistory, recordSong, recordStationPlay } from '@/db/queries/history';
 import { addListeningTime } from '@/db/queries/listeningTime';
 import { isUpdateCheckEnabled } from '@/db/queries/updateCheck';
 import { MiniPlayer } from '@/components/MiniPlayer';
@@ -14,6 +14,7 @@ import { DiscoverScreen } from '@/screens/discover';
 import { FavoritesScreen } from '@/screens/favorites';
 import { PlayerScreen } from '@/screens/player';
 import { SearchScreen } from '@/screens/search';
+import { SongScreen } from '@/screens/song';
 import { WelcomeScreen } from '@/screens/welcome';
 import { loadCatalogState } from '@/services/catalog-sync/loadCatalogState';
 import { router } from '@test/fakes/fakeRouter';
@@ -100,22 +101,55 @@ describe('Discover', () => {
   const catalog = [radio('a', 'Alfa'), radio('b', 'Beta'), radio('c', 'Gamma'), radio('d', 'Delta')];
   const played = async (db: Db, uuid: string) => recordStationPlay(db, toSnapshot((await getStation(db, uuid))!));
   const tab = (name: string) => screen.getByRole('tab', { name });
+  const row = (name: string) => `Play ${name}, 320 kbps · jazz · Italy`;
+  const rowLabels = () => screen.getAllByRole('button', { name: /^Play / }).map((b) => b.props.accessibilityLabel);
+  const songLabels = () => screen.getAllByRole('button', { name: /, (Alfa|Beta)$/ }).map((b) => b.props.accessibilityLabel);
+  const noHeart = () => expect(screen.queryByRole('button', { name: /favourites/ })).toBeNull();
 
   it('opens on Most played: the most listened stations, favourite or not, and no tags', async () => {
     const { db, state } = await startTestApp(catalog);
     for (const [uuid, seconds] of [['a', 25], ['b', 90], ['c', 60], ['d', 10]] as const) await addListeningTime(db, uuid, seconds);
     await render(<DiscoverScreen />);
 
-    await screen.findByRole('button', { name: 'Play Beta' });
+    await screen.findByRole('button', { name: row('Beta') });
     expect(tab('Most played')).toBeSelected();
     expect(tab('History')).not.toBeSelected();
-    const rows = screen.getAllByRole('button', { name: /^Play / }).map((b) => b.props.accessibilityLabel);
-    expect(rows).toEqual(['Play Beta', 'Play Gamma', 'Play Alfa']); // Delta: under 20 s
+    expect(rowLabels()).toEqual([row('Beta'), row('Gamma'), row('Alfa')]); // Delta: under 20 s
+    noHeart();
     expect(screen.queryByText('Genres & tags')).toBeNull();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Play Gamma' }));
+    await fireEvent.press(screen.getByRole('button', { name: row('Gamma') }));
     await waitFor(() => expect(state().player.station?.uuid).toBe('c'));
     expect(state().player).toMatchObject({ canPrevious: true, canNext: true });
+  });
+
+  it('re-reads the lists every 20 s while on screen, not in the background', async () => {
+    // AppState is a jest-expo mock: tell every listener registered so far.
+    const appState = (state: AppStateStatus) =>
+      act(async () => jest.mocked(AppState.addEventListener).mock.calls.forEach(([, listener]) => listener(state)));
+    const { db } = await startTestApp(catalog);
+    await addListeningTime(db, 'a', 30);
+    jest.useFakeTimers();
+    try {
+      await render(<DiscoverScreen />);
+      await screen.findByRole('button', { name: row('Alfa') });
+
+      await addListeningTime(db, 'b', 60);
+      await act(async () => jest.advanceTimersByTime(19_000));
+      expect(rowLabels()).toEqual([row('Alfa')]);
+      await act(async () => jest.advanceTimersByTime(1_000));
+      await waitFor(() => expect(rowLabels()).toEqual([row('Beta'), row('Alfa')]));
+
+      await appState('background');
+      await addListeningTime(db, 'c', 120);
+      await act(async () => jest.advanceTimersByTime(60_000));
+      expect(rowLabels()).toEqual([row('Beta'), row('Alfa')]);
+
+      await appState('active');
+      await waitFor(() => expect(rowLabels()).toEqual([row('Gamma'), row('Beta'), row('Alfa')]));
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('explains an empty tab instead of hiding it', async () => {
@@ -131,22 +165,33 @@ describe('Discover', () => {
     const { db, state } = await startTestApp(catalog);
     await played(db, 'b');
     await played(db, 'a');
-    await recordSong(db, 'b', 'Miles Davis - So What');
-    await recordSong(db, 'a', 'Nina Simone - Sinnerman');
-    await recordSong(db, 'b', 'Chet Baker - Almost Blue');
+    await recordSong(db, 'b', 'Miles Davis - So What', '2026-11-29T10:24:00.000Z');
+    await recordSong(db, 'a', 'Nina Simone - Sinnerman', '2026-11-29T10:24:00.000Z');
+    await recordSong(db, 'b', 'Chet Baker - Almost Blue', '2026-11-29T10:24:00.000Z');
     await render(<DiscoverScreen />);
 
     await fireEvent.press(tab('History'));
     await screen.findByRole('header', { name: 'Songs' });
     expect(tab('History')).toBeSelected();
-    const labels = screen.getAllByRole('button', { name: /, Radio|^Play/ }).map((b) => b.props.accessibilityLabel);
-    expect(labels.filter((l: string) => l.startsWith('Play '))).toEqual(['Play Alfa', 'Play Beta', 'Play Beta', 'Play Alfa', 'Play Beta']);
-    expect(screen.getByRole('button', { name: 'Chet Baker - Almost Blue, Beta' })).toBeOnTheScreen();
+    expect(rowLabels()).toEqual([row('Alfa'), row('Beta')]);
+    expect(songLabels()).toEqual(['Chet Baker - Almost Blue, Beta', 'Nina Simone - Sinnerman, Alfa', 'Miles Davis - So What, Beta']);
+    noHeart();
+  });
 
-    // Previous / next run over the songs' stations, each once: Beta, Alfa.
+  it('a song opens its details instead of playing, even while its station is on air', async () => {
+    const { db, state } = await startTestApp(catalog);
+    await played(db, 'a');
+    await recordSong(db, 'a', 'Nina Simone - Sinnerman', '2026-11-29T10:24:00.000Z');
+    const [song] = await listSongHistory(db);
+    await render(<DiscoverScreen />);
+    await fireEvent.press(tab('History'));
+    await fireEvent.press(await screen.findByRole('button', { name: row('Alfa') }));
+    await waitFor(() => expect(state().player.status).toBe('loading'));
+
     await fireEvent.press(screen.getByRole('button', { name: 'Nina Simone - Sinnerman, Alfa' }));
-    await waitFor(() => expect(state().player.station?.uuid).toBe('a'));
-    expect(state().player).toMatchObject({ canPrevious: true, canNext: false });
+
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/song/[id]', params: { id: String(song.id) } });
+    expect(state().player.status).toBe('loading');
   });
 
   it('a station in History plays among the history stations', async () => {
@@ -156,7 +201,7 @@ describe('Discover', () => {
     await render(<DiscoverScreen />);
     await fireEvent.press(tab('History'));
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Play Alfa' }));
+    await fireEvent.press(await screen.findByRole('button', { name: row('Alfa') }));
     await waitFor(() => expect(state().player.station?.uuid).toBe('a'));
     expect(state().player).toMatchObject({ canPrevious: false, canNext: true });
   });
@@ -223,6 +268,62 @@ describe('Search', () => {
   });
 });
 
+describe('Song details', () => {
+  const catalog = [radio('a', 'Alfa'), radio('b', 'Beta')];
+  const played = async (db: Db, uuid: string) => recordStationPlay(db, toSnapshot((await getStation(db, uuid))!));
+  const openSong = async (db: Db, text: string) => {
+    const song = (await listSongHistory(db)).find((s) => s.text === text)!;
+    await render(<SongScreen id={song.id} />);
+  };
+
+  it('shows the whole song, its station and when it was first announced', async () => {
+    const { db } = await startTestApp(catalog);
+    await played(db, 'a');
+    await recordSong(db, 'a', 'Nina Simone - Sinnerman (Live at the Village Gate, 1961)', '2026-11-29T10:24:00.000Z');
+    await openSong(db, 'Nina Simone - Sinnerman (Live at the Village Gate, 1961)');
+
+    expect(await screen.findByRole('header', { name: 'Song' })).toBeOnTheScreen();
+    expect(screen.getByText('Nina Simone - Sinnerman (Live at the Village Gate, 1961)')).toBeOnTheScreen();
+    expect(screen.getByText('Alfa')).toBeOnTheScreen();
+    expect(screen.getByText(/2026.*24|24.*2026/)).toBeOnTheScreen(); // locale and time zone vary: year and minute do not
+  });
+
+  it('says so when a song kept from before times were recorded has none', async () => {
+    const { db } = await startTestApp(catalog);
+    await played(db, 'a');
+    await db.runAsync("INSERT INTO song_history (uuid, text) VALUES ('a', 'Miles Davis - So What')", []);
+    await openSong(db, 'Miles Davis - So What');
+
+    expect(await screen.findByText('Time not recorded')).toBeOnTheScreen();
+  });
+
+  it('plays its station with previous / next over the stations of the songs, then pauses it', async () => {
+    const { db, player, state } = await startTestApp(catalog);
+    await played(db, 'b');
+    await played(db, 'a');
+    await recordSong(db, 'b', 'Miles Davis - So What', '2026-11-29T10:00:00.000Z');
+    await recordSong(db, 'a', 'Nina Simone - Sinnerman', '2026-11-29T10:10:00.000Z');
+    await recordSong(db, 'b', 'Chet Baker - Almost Blue', '2026-11-29T10:20:00.000Z');
+    await openSong(db, 'Nina Simone - Sinnerman');
+
+    // The songs' stations, each once, newest first: Beta, Alfa.
+    await fireEvent.press(await screen.findByRole('button', { name: 'Play Alfa' }));
+    await waitFor(() => expect(state().player.station?.uuid).toBe('a'));
+    expect(state().player).toMatchObject({ canPrevious: true, canNext: false });
+
+    await act(async () => player.emitPlaying());
+    await fireEvent.press(await screen.findByRole('button', { name: 'Pause Alfa' }));
+    expect(state().player.status).toBe('paused');
+  });
+
+  it('a song that has left the twenty says so', async () => {
+    await startTestApp(catalog);
+    await render(<SongScreen id={999} />);
+
+    expect(await screen.findByText('This song is no longer in your history.')).toBeOnTheScreen();
+  });
+});
+
 describe('Favorites', () => {
   it('when empty explains and links to Discover', async () => {
     await startTestApp([radio('a', 'Alfa')]);
@@ -252,7 +353,7 @@ describe('Favorites', () => {
     await render(<FavoritesScreen />);
 
     expect(await screen.findByText(/Not in the updated catalogue/)).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'Try anyway' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Play Alfa, .*Not in the updated catalogue · Try anyway$/ }));
     await waitFor(() => expect(state().player.station?.uuid).toBe('a'));
     expect(state().player).toMatchObject({ canNext: false, canPrevious: false });
   });

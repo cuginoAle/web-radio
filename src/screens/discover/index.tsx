@@ -4,6 +4,7 @@ import { ScrollView } from 'react-native';
 import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { UpdateNotice } from '@/components/UpdateNotice';
 import { useHomeLists } from '@/hooks/history/useHomeLists';
+import { useIsWideLayout } from '@/hooks/layout/useIsWideLayout';
 import { useInstallUpdate } from '@/hooks/updates/useInstallUpdate';
 import { useUpdateNotice } from '@/hooks/updates/useUpdateNotice';
 import { DiscoverHeader } from '@/screens/discover/DiscoverHeader';
@@ -21,6 +22,7 @@ const TABS = [
 export function DiscoverScreen() {
   const [tab, setTab] = useState<Tab>('mostPlayed');
   const lists = useHomeLists(tab);
+  const isWide = useIsWideLayout();
   const { notice, snooze } = useUpdateNotice();
   const install = useInstallUpdate(notice);
 
@@ -37,7 +39,14 @@ export function DiscoverScreen() {
       ) : null}
       <DiscoverHeader />
       <SegmentedTabs tabs={[...TABS]} selected={tab} onSelect={setTab} />
-      {tab === 'mostPlayed' ? <MostPlayed stations={lists.mostPlayed} /> : <History stations={lists.stations} songs={lists.songs} />}
+      {/* Keyed by layout: rotating remounts the list, so it snaps instead of sliding. */}
+      {lists ? (
+        tab === 'mostPlayed' ? (
+          <MostPlayed key={String(isWide)} stations={lists.mostPlayed} isWide={isWide} />
+        ) : (
+          <History key={String(isWide)} stations={lists.stations} songs={lists.songs} isWide={isWide} />
+        )
+      ) : null}
     </ScrollView>
   );
 }

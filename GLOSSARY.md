@@ -95,7 +95,7 @@ The (at most) twenty stations most recently audible in the audio session, newest
 _Avoid_: recents, last played, last station (that is the single newest one)
 
 **Song history** (`SongHistory`):
-The (at most) twenty most recent distinct now-playing texts announced while their station was audible, each with that station; a text identical to the previous one from the same station is not added again. In the interface: the second list of the "History" tab.
+The (at most) twenty most recent distinct now-playing texts announced while their station was audible, each with that station and the time it was first announced (unknown for songs kept from before times were recorded); a text identical to the previous one from the same station is not added again. In the interface: the second list of the "History" tab, where tapping a song shows its details.
 _Avoid_: track history, playlist, scrobbles
 
 **Now playing** (`NowPlaying`):

@@ -14,20 +14,20 @@ type Props = {
   warning?: string | null;
   playback: PlayerStatus | null;
   isFavorite: boolean;
-  playLabel?: string;
+  hideFavorite?: boolean;
   onPlay: () => void;
   onToggleFavorite: () => void;
 };
 
 const ARTWORK_SIZE = 56;
 
-export function StationRow({ name, subtitle, favicon, warning, playback, isFavorite, playLabel, onPlay, onToggleFavorite }: Props) {
+export function StationRow({ name, subtitle, favicon, warning, playback, isFavorite, hideFavorite, onPlay, onToggleFavorite }: Props) {
   const isActive = playback === 'playing' || playback === 'loading' || playback === 'buffering';
   return (
     <View style={[styles.row, playback !== null && styles.current]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={subtitle ? `${name}, ${subtitle}` : name}
+        accessibilityLabel={[`${isActive ? 'Pause' : 'Play'} ${name}`, subtitle, warning].filter(Boolean).join(', ')}
         onPress={onPlay}
         style={styles.main}
       >
@@ -50,19 +50,15 @@ export function StationRow({ name, subtitle, favicon, warning, playback, isFavor
       </Pressable>
       {playback === 'playing' ? <Equalizer /> : null}
       {playback === 'loading' || playback === 'buffering' ? <ActivityIndicator color={colors.accent} /> : null}
-      <IconButton
-        icon={isFavorite ? 'heart' : 'heart-outline'}
-        color={isFavorite ? colors.accent : colors.text}
-        label={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
-        selected={isFavorite}
-        onPress={onToggleFavorite}
-      />
-      <IconButton
-        icon={isActive ? 'pause-circle-outline' : 'play-circle-outline'}
-        size={32}
-        label={isActive ? `Pause ${name}` : (playLabel ?? `Play ${name}`)}
-        onPress={onPlay}
-      />
+      {hideFavorite ? null : (
+        <IconButton
+          icon={isFavorite ? 'heart' : 'heart-outline'}
+          color={isFavorite ? colors.accent : colors.text}
+          label={isFavorite ? 'Remove from favourites' : 'Add to favourites'}
+          selected={isFavorite}
+          onPress={onToggleFavorite}
+        />
+      )}
     </View>
   );
 }

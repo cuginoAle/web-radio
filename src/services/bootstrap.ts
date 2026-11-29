@@ -46,7 +46,7 @@ export async function bootstrap() {
     void setLastStation(db, station).catch(() => undefined);
     void recordStationPlay(db, station).catch(() => undefined);
   });
-  trackSongs(globalStore, (uuid, text) => void recordSong(db, uuid, text).catch(() => undefined));
+  trackSongs(globalStore, (uuid, text) => void recordSong(db, uuid, text, new Date().toISOString()).catch(() => undefined));
   await setAudioModeAsync({
     shouldPlayInBackground: true,
     interruptionMode: 'doNotMixPersistent', // full audio focus, required for lock screen controls

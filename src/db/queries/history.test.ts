@@ -1,4 +1,4 @@
-import { listSongHistory, listStationHistory, recordSong, recordStationPlay } from '@/db/queries/history';
+import { getSong, listSongHistory, listStationHistory, recordSong, recordStationPlay } from '@/db/queries/history';
 import type { StationSnapshot } from '@/services/audio/types';
 import { rawStation } from '@test/fixtures/radioBrowserStation';
 import { seedCatalog } from '@test/sqlite/seedCatalog';
@@ -12,6 +12,7 @@ const snapshot = (uuid: string, name = `Played ${uuid}`): StationSnapshot => ({
 });
 
 // A catalogue unrelated to the stations played (an empty one is refused by the refresh).
+const AT = '2026-11-29T10:24:00.000Z';
 const openDb = async () => (await seedCatalog([rawStation({ stationuuid: 'other' })])).db;
 
 describe('Station history', () => {
@@ -51,12 +52,12 @@ describe('Song history', () => {
   it('lists songs newest first, each with its station', async () => {
     const db = await openDb();
     await recordStationPlay(db, snapshot('a'));
-    await recordSong(db, 'a', 'Miles Davis - So What');
-    await recordSong(db, 'a', 'Nina Simone - Sinnerman');
+    await recordSong(db, 'a', 'Miles Davis - So What', AT);
+    await recordSong(db, 'a', 'Nina Simone - Sinnerman', AT);
 
     expect(await listSongHistory(db)).toEqual([
-      { id: expect.any(Number), text: 'Nina Simone - Sinnerman', station: expect.objectContaining({ uuid: 'a', name: 'Played a' }) },
-      { id: expect.any(Number), text: 'Miles Davis - So What', station: expect.objectContaining({ uuid: 'a' }) },
+      { id: expect.any(Number), text: 'Nina Simone - Sinnerman', at: AT, station: expect.objectContaining({ uuid: 'a', name: 'Played a' }) },
+      { id: expect.any(Number), text: 'Miles Davis - So What', at: AT, station: expect.objectContaining({ uuid: 'a' }) },
     ]);
   });
 
@@ -64,11 +65,11 @@ describe('Song history', () => {
     const db = await openDb();
     await recordStationPlay(db, snapshot('a'));
     await recordStationPlay(db, snapshot('b'));
-    await recordSong(db, 'a', 'Same - Song');
-    await recordSong(db, 'b', 'Same - Song'); // another station: kept
-    await recordSong(db, 'a', 'Same - Song'); // a's previous one: skipped
-    await recordSong(db, 'a', 'Other - Song');
-    await recordSong(db, 'a', 'Same - Song'); // no longer a's previous one: kept
+    await recordSong(db, 'a', 'Same - Song', AT);
+    await recordSong(db, 'b', 'Same - Song', AT); // another station: kept
+    await recordSong(db, 'a', 'Same - Song', AT); // a's previous one: skipped
+    await recordSong(db, 'a', 'Other - Song', AT);
+    await recordSong(db, 'a', 'Same - Song', AT); // no longer a's previous one: kept
 
     expect(await songs(db)).toEqual(['Same - Song @ a', 'Other - Song @ a', 'Same - Song @ b', 'Same - Song @ a']);
   });
@@ -76,11 +77,31 @@ describe('Song history', () => {
   it('keeps only the latest twenty', async () => {
     const db = await openDb();
     await recordStationPlay(db, snapshot('a'));
-    for (let i = 0; i < 25; i++) await recordSong(db, 'a', `Song ${i}`);
+    for (let i = 0; i < 25; i++) await recordSong(db, 'a', `Song ${i}`, AT);
 
     const list = await songs(db);
     expect(list).toHaveLength(20);
     expect(list[0]).toBe('Song 24 @ a');
     expect(list[19]).toBe('Song 5 @ a');
+  });
+
+  it('remembers when a song was first announced: a skipped repeat keeps that time', async () => {
+    const db = await openDb();
+    await recordStationPlay(db, snapshot('a'));
+    await recordSong(db, 'a', 'Miles Davis - So What', '2026-11-29T10:00:00.000Z');
+    await recordSong(db, 'a', 'Miles Davis - So What', '2026-11-29T10:05:00.000Z');
+
+    expect((await listSongHistory(db)).map((song) => song.at)).toEqual(['2026-11-29T10:00:00.000Z']);
+  });
+
+  it('reads one song with its station, or nothing once it has left the twenty', async () => {
+    const db = await openDb();
+    await recordStationPlay(db, snapshot('a'));
+    await recordSong(db, 'a', 'Miles Davis - So What', AT);
+    const [{ id }] = await listSongHistory(db);
+
+    expect(await getSong(db, id)).toEqual({ id, text: 'Miles Davis - So What', at: AT, station: expect.objectContaining({ uuid: 'a' }) });
+    for (let i = 0; i < 20; i++) await recordSong(db, 'a', `Song ${i}`, AT);
+    expect(await getSong(db, id)).toBeNull();
   });
 });

@@ -20,7 +20,6 @@ export function FavoritesScreen() {
           // Absence from the directory does not prove the stream is dead: the last URL can still be tried.
           loadUuids: async () => [item.uuid],
           warning: 'Not in the updated catalogue · Try anyway',
-          playLabel: 'Try anyway',
         };
 
   const empty =

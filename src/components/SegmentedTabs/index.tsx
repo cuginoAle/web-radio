@@ -24,12 +24,14 @@ export function SegmentedTabs<K extends string>({ tabs, selected, onSelect }: Pr
             accessibilityLabel={label}
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(key)}
-            style={[styles.tab, active && styles.active]}
+            style={styles.tab}
           >
-            <TabIcon kind={icon} color={active ? colors.onAccent : colors.text} />
-            <Text style={[styles.label, active && styles.activeLabel]} numberOfLines={1}>
-              {label}
-            </Text>
+            <View style={[styles.pill, active && styles.active]}>
+              <TabIcon kind={icon} color={active ? colors.onAccent : colors.text} />
+              <Text style={[styles.label, active && styles.activeLabel]} numberOfLines={1}>
+                {label}
+              </Text>
+            </View>
           </Pressable>
         );
       })}

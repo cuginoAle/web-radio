@@ -12,3 +12,8 @@ The Home "History" tab shows the last twenty stations and the last twenty songs,
 - A snapshot (name, stream address, logo) of every station that was ever audible is kept with no date, so Most played can show it once it leaves the catalogue. It reveals no more than the listening-time rows already do.
 - Existing listening-time rows have no snapshot. A non-favourite station that has also left the catalogue cannot be shown in Most played until it is played again.
 - There is no "Clear history" action yet. It is the obvious follow-up if the privacy promise needs to be visible in the UI.
+
+## Amended 29 Nov 2026: each song keeps the time it was announced
+
+Tapping a song in History opens its details, which show when it was first announced, so every row of the song history now also stores that time. It is still twenty rows on the phone only, and the time goes when its row goes. It does record *when* the user listened, which the station history and listening time never did: that is the trade-off for the details page. Songs kept from before the change have no time and say so.
+

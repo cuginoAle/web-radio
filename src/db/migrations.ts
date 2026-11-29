@@ -88,7 +88,12 @@ CREATE TABLE song_history (
 );
 `;
 
-const MIGRATIONS = [V1, V2, V3, V4];
+// GLOSSARY: Song history. The time a song was first announced (ADR 0007); songs kept from v4 have none.
+const V5 = `
+ALTER TABLE song_history ADD COLUMN at TEXT;
+`;
+
+const MIGRATIONS = [V1, V2, V3, V4, V5];
 
 /** Brings the schema to the latest version (PRAGMA user_version). */
 export async function migrate(db: Db) {
